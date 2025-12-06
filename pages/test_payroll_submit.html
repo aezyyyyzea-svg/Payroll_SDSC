@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payroll Submission Test</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .section { border: 1px solid #ccc; padding: 15px; margin: 10px 0; }
+        .test-btn { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+
+<h1>Payroll Submission Test</h1>
+
+<div class="section">
+    <h2>Test Data</h2>
+    <button class="test-btn" onclick="testSubmit()">Send Test Payroll</button>
+    <div id="result"></div>
+</div>
+
+<div class="section">
+    <h2>Request Details</h2>
+    <pre id="request-log"></pre>
+</div>
+
+<div class="section">
+    <h2>Response</h2>
+    <pre id="response-log"></pre>
+</div>
+
+<script>
+function testSubmit() {
+    const testData = {
+        emp_id: 1,
+        pay_date: '2025-11-17',
+        basic_pay: 20000,
+        work_hours: 160,
+        work_days: 20,
+        overtime_hours: 0,
+        late_minutes: 0,
+        absent_hours: 0,
+        tardiness_deduction: 0,
+        sss_deduction: 800,
+        philhealth_deduction: 500,
+        pagibig_deduction: 100,
+        tax: 0,
+        gross_pay: 20000,
+        total_deductions: 1400,
+        net_pay: 18600
+    };
+
+    document.getElementById('request-log').textContent = JSON.stringify(testData, null, 2);
+    document.getElementById('result').innerHTML = '<p>Sending...</p>';
+
+    fetch('save_payroll.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(testData)
+    })
+    .then(response => {
+        document.getElementById('response-log').textContent = 'Status: ' + response.status + '\n' + 'OK: ' + response.ok;
+        return response.json();
+    })
+    .then(data => {
+        document.getElementById('response-log').textContent = JSON.stringify(data, null, 2);
+        if (data.success) {
+            document.getElementById('result').innerHTML = '<p class="success">✓ Success! Record ID: ' + data.record_id + '</p>';
+        } else {
+            document.getElementById('result').innerHTML = '<p class="error">✗ Error: ' + data.message + '</p>';
+        }
+    })
+    .catch(error => {
+        document.getElementById('result').innerHTML = '<p class="error">✗ Error: ' + error.message + '</p>';
+        document.getElementById('response-log').textContent = 'Fetch Error: ' + error.message;
+    });
+}
+</script>
+
+</body>
+</html>
